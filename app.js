@@ -4,7 +4,7 @@ const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
 
 const app = express();
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 10000; // Render usa puerto 10000
 
 // Middleware para parsear JSON
 app.use(express.json());
@@ -55,6 +55,35 @@ const authenticateToken = (req, res, next) => {
 
 // ==================== ENDPOINTS PÚBLICOS ====================
 
+// Ruta raíz - Página de bienvenida
+app.get('/', (req, res) => {
+  res.json({
+    success: true,
+    message: '🚀 Bienvenido a la API de Autenticación JWT',
+    version: '1.0.0',
+    description: 'API REST con autenticación JWT implementada en Node.js y Express',
+    endpoints: {
+      public: {
+        'GET /': 'Esta página de bienvenida',
+        'GET /health': 'Verificar estado de la API',
+        'POST /login': 'Autenticar usuario y obtener token JWT',
+        'POST /register': 'Registrar nuevo usuario (opcional)'
+      },
+      protected: {
+        'GET /users': 'Obtener todos los usuarios (requiere token)',
+        'GET /users/:id': 'Obtener usuario por ID (requiere token)',
+        'PUT /users/:id': 'Actualizar usuario (requiere token)',
+        'DELETE /users/:id': 'Eliminar usuario (requiere token)'
+      }
+    },
+    instructions: {
+      login: 'Usa POST /login con {"email":"usuario@ejemplo.com","password":"password"}',
+      protected_routes: 'Usa header: Authorization: Bearer <token_jwt>'
+    },
+    timestamp: new Date().toISOString()
+  });
+});
+
 // Health Check
 app.get('/health', (req, res) => {
   res.json({ 
@@ -62,7 +91,8 @@ app.get('/health', (req, res) => {
     status: 'OK', 
     message: 'API funcionando correctamente',
     timestamp: new Date().toISOString(),
-    environment: process.env.NODE_ENV || 'development'
+    environment: process.env.NODE_ENV || 'development',
+    port: process.env.PORT
   });
 });
 
@@ -318,7 +348,11 @@ app.delete('/users/:id', authenticateToken, (req, res) => {
 app.use('*', (req, res) => {
   res.status(404).json({
     success: false,
-    error: `Ruta ${req.originalUrl} no encontrada`
+    error: `Ruta ${req.originalUrl} no encontrada`,
+    available_endpoints: {
+      public: ['GET /', 'GET /health', 'POST /login', 'POST /register'],
+      protected: ['GET /users', 'GET /users/:id', 'PUT /users/:id', 'DELETE /users/:id']
+    }
   });
 });
 
